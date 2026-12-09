@@ -180,21 +180,6 @@
   </div>
 </nav>
 
-<!-- ══════════════ COVER ══════════════ -->
-<div class="cover" id="about">
-  <p class="cover-label">Portfolio</p>
-  <p class="cover-name">이나영</p><br>
-  <div class="block-text">
-    <p>▫️한 번에 완벽한 정답을 찾기보다 <strong>지속적으로 개선</strong>하며 더 나은 방향으로 다듬어가는 과정에 흥미를 갖습니다.</p>
-    <p>▫️여러 선택지가 있는 상황에서는 <strong>객관적인 근거</strong>를 찾으려 하고, 선택의 이유와 과정을 기록합니다.</p>
-    <p>▫️새로운 기술은 먼저 <strong>환경을 구성해 직접 다뤄보며</strong> 익히는 편이고, 막히는 지점을 풀어낼 때의 성취감을 원동력으로 삼습니다.</p>
-  </div>
-  <div class="cover-links">
-    <a href="https://github.com/naanayoung">GitHub</a>
-    <a href="mailto:enayoung0802@gmail.com">enayoung0802@gmail.com</a>
-  </div>
-</div>
-
 <!-- ══════════════ PROJECTS OVERVIEW ══════════════ -->
 <div class="section" id="projects">
   <p class="section-idx">Projects</p>
@@ -241,7 +226,7 @@
 <div class="section" id="project-01">
   <p class="section-idx">Project 01</p>
   <p class="section-title">Kafka 기반 분산 시스템 운영·관측·부하 검증</p>
-  <p class="section-sub">2025.06 – 2025.07 &nbsp;·&nbsp; 개인 프로젝트 &nbsp;·&nbsp; <a href="https://github.com/naanayoung/kafka-multi-broker" style="color:#2563eb;text-decoration:none;">GitHub</a></p>
+  <p class="section-sub">2025.06 – 2025.07 &nbsp;·&nbsp; 개인 프로젝트 &nbsp;·&nbsp; <a href="github" style="color:#2563eb;text-decoration:none;">GitHub</a></p>
 
   <div class="proj-summary">
     지표 기반의 워크로드 분석으로 컨슈머·파티션 배치 불균형을 발견하고, 분산 배치를 통해 응답 지연을 2.06s에서 33.3ms로 단축했습니다. 브로커 장애 실험으로 메시지 손실 없이 처리 흐름이 유지됨을 검증하고, 이후 EKS 배포와 CI/CD 파이프라인 구성까지 확장했습니다.
@@ -253,8 +238,7 @@
   <div class="block">
     <p class="block-title">배경 및 목표</p>
     <div class="block-text">
-      <p>단순히 Kafka를 설치하고 메시지를 주고받는 수준을 넘어서, 실제 운영 환경처럼 분산 구성을 갖추고 그 위에서 시스템이 어떻게 동작하는지를 직접 관찰하고 싶었습니다.</p>
-      <p>특히 관측 가능성의 개념을 직접 경험해보는 것이 핵심 목표였습니다. 부하를 가하고, 지표를 보고, 문제를 찾고, 개선하는 사이클을 한 번 완성하는 것을 목표로 설정했습니다.</p>
+      <p>시스템을 분산된 구성으로 구축하고 관측 가능성 개념을 경험하는 것이 목표였습니다. </p>
     </div>
   </div>
 
@@ -262,8 +246,8 @@
   <div class="block">
     <p class="block-title">아키텍처 선택 — 트레이드오프</p>
     <div class="block-text">
-      <p>멀티 브로커 구성을 위해 AWS EC2(t3.medium) 3대를 선택했습니다. 브로커 간 통신, 리더 재선출, ISR 변화를 더 실제 운영 환경에 가깝게 관찰하기 위해 서로 다른 EC2 인스턴스에 브로커를 분산 배치했습니다.</p>
-      <p>모니터링 스택은 처음에 Prometheus로 구성했다가 VictoriaMetrics로 전환했습니다. 초기에는 Prometheus로 지표를 수집했지만, 이 프로젝트에서는 장기 저장보다 경량 수집과 원격 저장 구조가 더 중요하다고 판단했기에 수집은 vmagent, 저장은 VictoriaMetrics로 분리했습니다. vmagent가 Prometheus 스크래핑 설정을 그대로 사용할 수 있어 기존 exporter 생태계를 그대로 유지하면서 모니터링 구조를 단순화할 수 있다는 점도 함께 고려했습니다.</p>
+      <p>멀티 브로커 구성을 위해 서로 다른 리전의 AWS EC2(t3.medium) 3대를 선택했습니다. </p>
+      <p>모니터링 스택은 Prometheus구성에서 VictoriaMetrics로 전환했습니다. Prometheus의 자체적인 리소스 소모가 애플리케이션 성능 측정에 영향을 미쳐 결과를 왜곡하는 문제가 있었습니다. 이를 해결하기 위해 경량화된 VictoriaMetrics로 모니터링 스택을 전환하여 테스트 환경의 정확도를 높였습니다. vmagent가 Prometheus 스크래핑 설정을 그대로 사용할 수 있어 기존 exporter 생태계를 그대로 유지하면서 모니터링 구조를 단순화할 수 있다는 점도 함께 고려했습니다.</p>
     </div>
   </div>
 
@@ -363,7 +347,7 @@
 <div class="section" id="project-02">
   <p class="section-idx">Project 02</p>
   <p class="section-title">서버리스 비동기 파이프라인 IaC 구축과 운영</p>
-  <p class="section-sub">2025.03 &nbsp;·&nbsp; 개인 프로젝트 &nbsp;·&nbsp; <a href="https://github.com/naanayoung/aws-event-reservation-system" style="color:#2563eb;text-decoration:none;">GitHub</a></p>
+  <p class="section-sub">2025.03 &nbsp;·&nbsp; 개인 프로젝트 &nbsp;·&nbsp; <a href="github" style="color:#2563eb;text-decoration:none;">GitHub</a></p>
 
   <div class="proj-summary">
     이벤트 예약 시스템을 서버리스 비동기 파이프라인으로 설계하고 AWS CDK로 IaC를 구현했습니다. 콘솔에서 수동으로 설정한 구성을 코드로 전환하는 과정에서 코드와 실제 인프라가 불일치하는 문제를 정리하고, 배포·롤백·런타임·성능 전반에서 마주친 장애를 추적·해결했습니다. 더불어 NAT Gateway와 VPC Endpoint 두 네트워크 구성의 비용 구조를 비교해 최소 36% 절감 시나리오를 도출했습니다.
