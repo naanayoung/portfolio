@@ -242,9 +242,9 @@
     </div>
   </div>
 
-  <!-- 아키텍처 선택 -->
+  <!-- 인프라 자원 선택 -->
   <div class="block">
-    <p class="block-title">아키텍처 선택 — 트레이드오프</p>
+    <p class="block-title">인프라 자원 선택</p>
     <div class="block-text">
       <p>멀티 브로커 구성을 위해 서로 다른 리전의 AWS EC2(t3.medium) 3대를 선택했습니다. </p>
       <p>모니터링 스택은 Prometheus구성에서 VictoriaMetrics로 전환했습니다. Prometheus의 자체적인 리소스 소모가 애플리케이션 성능 측정에 영향을 미쳐 결과를 왜곡하는 문제가 있었습니다. 이를 해결하기 위해 경량화된 VictoriaMetrics로 모니터링 스택을 전환하여 테스트 환경의 정확도를 높였습니다. vmagent가 Prometheus 스크래핑 설정을 그대로 사용할 수 있어 기존 exporter 생태계를 그대로 유지하면서 모니터링 구조를 단순화할 수 있다는 점도 함께 고려했습니다.</p>
