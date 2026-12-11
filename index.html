@@ -245,7 +245,11 @@
   <!-- 인프라 자원 선택 및 구현 내용 -->
   <div class="block">
     <p class="block-title">아키텍처 및 구현</p>
-    얖
+    <div class="block-text">
+      <p><strong>요청 흐름</strong> Django API → Kafka → Consumer → MySQL. 쿠폰 발급 요청 접수와 실제 발급 처리를 분리하고 토픽의 6개 파티션을 동일 컨슈머 그룹에서 병렬 처리하도록 구성했습니다..</p>
+      <p><strong>인프라</strong> Docker Compose로 실행 환경을 구성하고 EC2 1대에서 브로커 3대를 운영하는 EC2 3대 환경으로 확장했습니다.</p>
+      <p><storng>모니터링</strong> vmagent로 수집한 지표를 VictoriaMetrics에 저장하고 Grafana 대시보드에서 노드별 CPU 사용률과 컨테이너 지표를 비교했습니다.
+    </div>.
     
     <div class="block-text">
       <p>멀티 브로커 구성을 위해 서로 다른 리전의 AWS EC2(t3.medium) 3대를 선택했습니다.</p>
