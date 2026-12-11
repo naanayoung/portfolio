@@ -229,7 +229,7 @@
   <p class="section-sub">2025.06 – 2025.07 &nbsp;·&nbsp; 개인 프로젝트 &nbsp;·&nbsp; <a href="github" style="color:#2563eb;text-decoration:none;">GitHub</a></p>
 
   <div class="proj-summary">
-    자원 확장 후 성능 테스트를 통해 컨슈머·파티션 배치 불균형을 발견하고, 워크로드 분산 배치를 통해 응답 지연을 2.06s에서 33.3ms로 단축했습니다. 브로커 장애 실험으로 메시지 손실 없이 처리 흐름이 유지됨을 검증했습니다. EKS 배포와 CI/CD 파이프라인 구성으로 확장했습니다.
+    멀티 브로커로 확장한 뒤 발생한 응답 지연을 노드별 CPU 지표로 추적했습니다. 컨슈머를 재배치해 API에서 Kafka까지의 p95 지연을 2.06초에서 33.3ms로 줄였고, 브로커 1대가 강제 종료된 테스트에서도 발행한 15,000건이 모두 MySQL에 저장됐습니다.
   </div>
 
   <hr class="section-divider">
@@ -244,10 +244,12 @@
 
   <!-- 인프라 자원 선택 및 구현 내용 -->
   <div class="block">
-    <p class="block-title">인프라 자원 선택</p>
+    <p class="block-title">아키텍처 및 구현</p>
+    얖
+    
     <div class="block-text">
-      <p>멀티 브로커 구성을 위해 서로 다른 리전의 <strong>AWS EC2(t3.medium) 3대</strong>를 선택했습니다.</p>
-      <p>모니터링 스택은 <strong>Prometheus구성에서 VictoriaMetrics로 전환</strong>했습니다. Prometheus의 자체적인 리소스 소모가 애플리케이션 성능 측정에 영향을 미쳐 <strong>결과를 왜곡</strong>하는 문제가 있어, 이를 해결하기 위해 경량화된 VictoriaMetrics로 모니터링 스택을 전환하여 테스트 환경의 정확도를 높였습니다. vmagent가 Prometheus 스크래핑 설정을 그대로 사용할 수 있어 기존 exporter 생태계를 그대로 유지하면서 모니터링 구조를 단순화할 수 있다는 점도 함께 고려했습니다.</p>
+      <p>멀티 브로커 구성을 위해 서로 다른 리전의 AWS EC2(t3.medium) 3대를 선택했습니다.</p>
+      <p>모니터링 스택은 Prometheus구성에서 VictoriaMetrics로 전환했습니다. Prometheus의 자체적인 리소스 소모가 애플리케이션 성능 측정에 영향을 미쳐 결과를 왜곡하는 문제가 있어, 이를 해결하기 위해 경량화된 VictoriaMetrics로 모니터링 스택을 전환하여 테스트 환경의 정확도를 높였습니다. vmagent가 Prometheus 스크래핑 설정을 그대로 사용할 수 있어 기존 exporter 생태계를 그대로 유지하면서 모니터링 구조를 단순화할 수 있다는 점도 함께 고려했습니다.</p>
     </div>
   </div>
 
