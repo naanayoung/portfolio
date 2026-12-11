@@ -391,7 +391,7 @@
   <div class="block">
     <p class="block-title">전체 IaC 전환 + 스택 재구성</p>
     <div class="block-text">
-      <p>초기에는 일부 설정(Lambda의 VPC 연결, SQS Batch Size, Provisioned Concurrency용 alias)을 콘솔에서 수동으로 적용한 상태였습니다. 때문에 재배포했을 당시 수동 설정이 사라져 작동이 안되는 문제가 발생했습니다. 실제로 Lambda의 VPC 연결이 코드에 없는 것을 확인했고 수동으로 관리하던 설정을 모두 CDK 코드로 옮겨 인프라 상태를 코드만으로 재현할 수 있도록 정리했습니다.</p>
+      <p>초기에는 일부 설정(Lambda의 VPC 연결, SQS Batch Size, Provisioned Concurrency용 alias)을 콘솔에서 수동으로 적용한 상태였습니다. 때문에 재배포했을 당시 수동 설정이 사라져 작동이 안되는 문제가 발생했습니다. 수동으로 관리하던 설정을 모두 CDK 코드로 옮겨 인프라 상태를 코드만으로 재현할 수 있도록 정리했습니다.</p>
       <p>이와 함께, 기능별로 구성되어 있던 코드를 Network, Application, Database, Storage, Monitoring, Compute 6개의 인프라 영역별 스택으로 분리해 재구성했습니다.</p>
     </div>
     <div class="badge-row" style="margin-top:14px">
@@ -403,7 +403,7 @@
 
   <!-- 운영 / 트러블슈팅 -->
   <div class="block">
-    <p class="block-title">운영 — 장애 추적 및 해결</p>
+    <p class="block-title">트러블슈팅</p>
     <div class="block-text">
       <p>구축·운영 과정에서 마주친 장애를 <strong>증상 → 원인 → 해결 → 재발 방지</strong> 형식으로 기록했습니다. 배포·롤백·런타임·성능 등 운영의 여러 단계에서 발생하는 서로 다른 성격의 문제들을 다뤘습니다.</p>
       <p style="margin-top:10px"><strong>1. 런타임 — 핸들러 모듈 로드 실패</strong><br>
