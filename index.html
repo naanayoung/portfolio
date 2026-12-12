@@ -229,11 +229,9 @@
   <p class="section-sub">2025.06 – 2025.07 &nbsp;·&nbsp; 개인 프로젝트 &nbsp;·&nbsp; <a href="github" style="color:#2563eb;text-decoration:none;">GitHub</a></p>
 
   <div class="proj-summary">
-			쿠폰 발급 요청을 Kafka로 비동기 처리하는 시스템을 구축하고 서버 확장 후 생긴 지연을 지표로 추적해 해결했습니다. 
-
-			- 서버를 3대로 확장한 뒤 오히려 응답 지연이 2.06s로 늘어난 원인을 Grafana에서 노드별 지표로 추적해 컨슈머 컨테이너의 워크로드 편중을 찾았습니다. 분산 배치 후 동일 조건에서 응답 지연이 33.3ms로 개선되었습니다. 
-			부하 중 브로커 1대를 강제 종료해도 발행한 15,000건이 모두 저장됨을 확인했습니다.
-		 서버별 개별 접속으로 배포를 관리하는 부담을 줄이기 위해 EKS로 전환하고 GitHub Actions로 배포를 자동화했습니다. 
+			<p>- 서버를 3대로 확장한 뒤 오히려 응답 지연이 2.06s로 늘어난 원인을 Grafana에서 노드별 지표로 추적해 컨슈머 컨테이너의 워크로드 편중을 찾았습니다. 분산 배치 후 동일 조건에서 응답 지연이 33.3ms로 개선되었습니다.</p> 
+			<p>부하 중 브로커 1대를 강제 종료해도 발행한 15,000건이 모두 저장됨을 확인했습니다.</p>
+		 <p>서버별 개별 접속으로 배포를 관리하는 부담을 줄이기 위해 EKS로 전환하고 GitHub Actions로 배포를 자동화했습니다.</p> 
   </div>
 
   <hr class="section-divider">
@@ -242,7 +240,7 @@
   <div class="block">
     <p class="block-title">목표</p>
     <div class="block-text">
-					<p>Kafka 기반 비동기 처리 시스템을 멀티 노드로 구성해 확장성과 가용성을 확보하고 시각적으로 관측 가능한 모니터링 체계를 구축하며 브로커 장애 시 데이터 유실이 없는지 검증하는 것을 목표로 했습니다.</p>
+					<p>Kafka 기반 비동기 처리 시스템을 멀티 노드로 구성해 확장성과 가용성을 확보하고, 시각적으로 관측 가능한 모니터링 체계를 구축하며, 브로커 장애 시 데이터 유실이 없는지 검증하는 것을 목표로 했습니다.</p>
 			</div>
   </div>
 
@@ -250,11 +248,11 @@
   <div class="block">
     <p class="block-title">아키텍처 및 구현</p>
     <div class="block-text">
-      <p><strong>요청 흐름</strong> Django API → Kafka → Consumer → MySQL. 요청 접수와 발급 처리를 분리하고 6개 파티션을 같은 컨슈머 그룹의 컨슈머 6가 하나씩 맡아 병렬 처리하도록 구성했습니다. </p>
-      <p><strong>인프라</strong> 서로 다른 가용 영역의 EC2(t3.medium) 3대에 Docker Compose로 Kafka 브로커 3대와 컨슈머 6개를 분산 배치했습니다. </p>
-      <p><strong>모니터링</strong> vmagent → VictoriaMetrics → Grafana로 노드별 CPU와 컨테이너 지표를 비교했습니다.  로 수집한 지표를 VictoriaMetrics에 저장하고 Grafana 대시보드에서 노드별 CPU 사용률과 컨테이너 지표를 비교했습니다. Prometheus구성에서 VictoriaMetrics로 전환했습니다. Prometheus의 자체적인 자원 사용이 애플리케이션 성능 측정에 영향을 미쳐 결과를 왜곡해, 경량화된 VictoriaMetrics로 전환하여 테스트 환경의 정확도를 높였습니다. vmagent가 Prometheus 스크래핑 설정을 그대로 사용할 수 있어 기존 exporter 생태계를 그대로 유지하면서 모니터링 구조를 단순화할 수 있다는 점도 함께 고려했습니다.</p>
-      <p><strong>검증</strong></p> k6 스크립트를 작성해 부하 테스트를 하고 브로커 강제 종료 실험을 했습니다.</p>
-      <p><strong>배포</strong></p> EKS(워커 노드 3대)를 구성하고 Strimzi Operator로 kafka 클러스터와 토픽을 GitHub Actions로 이미지 빌드부터 EKS 배포까지 자동화했습니다.</p>
+      <p><strong>요청 흐름</strong>  Django API → Kafka → Consumer → MySQL. 요청 접수와 발급 처리를 분리하고 6개 파티션을 같은 컨슈머 그룹의 컨슈머 6가 하나씩 맡아 병렬 처리하도록 구성했습니다. </p>
+      <p><strong>인프라</strong>  서로 다른 가용 영역의 EC2(t3.medium) 3대에 Docker Compose로 Kafka 브로커 3대와 컨슈머 6개를 분산 배치했습니다. </p>
+      <p><strong>모니터링</strong>  vmagent → VictoriaMetrics → Grafana로 노드별 CPU와 컨테이너 지표를 비교했습니다. Prometheus는 자체적인 자원 사용이 측정 결과를 왜곡해 경량 수집인 VictoriaMetrics로 전환했습니다. 이 과정에서 vmagent가 기존 스크래핑 설정을 사용할 수 있어 exporter도 그대로 사용했습니다.</p>
+      <p><strong>검증</strong></p>  k6 스크립트를 작성해 부하 테스트를 하고 브로커 강제 종료 실험을 했습니다.</p>
+      <p><strong>배포</strong></p>  EKS(워커 노드 3대)에 Strimzi Operator로 kafka 클러스터와 토픽을 구성하고, GitHub Actions로 이미지 빌드부터 EKS 배포까지 자동화했습니다.</p>
       
     </div>
 
@@ -271,8 +269,8 @@
   <div class="block">
     <p class="block-title">문제 해결 및 개선</p>
     <div class="block-text">
-      <p><strong>1. 확장 후 지연 증가</strong> : 워크로드 편중 발견<br>
-      단일 서버에서 3대로 확장한 뒤 동일 조건(k6, 180초, 15,000건)으로 재측정하자 p95 응답 지연이 29.65ms에서 2.06s로 늘었습니다. 자원을 더 늘리기 전에 작업이 의도대로 분산되고 있는지 확인하기 위해 Grafna에서 노드별 자원 사용량을 비교했습니다. 한 노드는 78%까지 올랐고 나머지는 20% 수준이었습니다. 컨테이너 배치를 확인하자 컨슈머 6개가 모두 한 노드에 몰려 있었습니다. Compose에서 컨테이너 배치를 명시하지 않은 것이 원인이었습니다.</p>
+      <p><strong>1. 확장 후 지연 증가 : 워크로드 편중 발견</strong> <br>
+      단일 서버에서 3대로 확장한 뒤 동일 조건(k6, 180초, 15,000건)으로 재측정하자 p95 응답 지연이 29.65ms에서 2.06s로 늘었습니다. 자원을 더 늘리기 전에 작업이 의도대로 분산되고 있는지 확인하기 위해 Grafana에서 노드별 자원 사용량을 비교했습니다. 한 노드는 78%까지 올랐고 나머지는 20% 수준이었습니다. 컨테이너 배치를 확인하자 컨슈머 6개가 모두 한 노드에 몰려 있었습니다. Compose에서 컨테이너 배치를 명시하지 않은 것이 원인이었습니다.</p>
       <p><strong>2. 분산 배치로 개선</strong><br>
       세 노드에 컨슈머를 균등하게 배치하고 동일 스크립트로 재측정했습니다. p95는 2.06s에서 33.3ms로 단축됐고, CPU 사용률 피크도 78%에서 68%로 완화됐습니다. 가장 부하가 높았던 컨테이너 기준으로는 약 47% 완화됐습니다.</p>
       <p><strong>3. Kubernetes로 운영 환경 전환</strong><br>
