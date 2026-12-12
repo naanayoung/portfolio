@@ -394,7 +394,7 @@
     <p class="block-title">전체 IaC 전환 + 스택 재구성</p>
     <div class="block-text">
       <p>초기에는 Lambda의 VPC 연결, SQS Batch 크기 등 일부 설정을 AWS 콘솔에서 수동으로 설정했습니다. 재배포 후 이 설정들이 유지되지 않아 기존 동작을 재현하지 못하는 문제가 발생했습니다. 수동으로 관리하던 설정을 모두 CDK 코드에 반영해 코드만으로 동일한 인프라 구성을 재현할 수 있도록 했습니다.</p>
-      <p>기능별로 구성되어 있던 코드를 Network, Application, Database, Storage, Monitoring, Compute 6개의 인프라 영역별 스택으로 분리해 재구성했습니다. </p>
+      <p>기능 단위(접수·전달·처리)로 나뉘어 있던 코드를 Network, Application, Database, Storage, Monitoring, Compute 6개의 자원 영역별 스택으로 재구성했습니다. 기능이 늘어나며 같은 종류의 자원이 여러 파일에 흩어져있어 변경 지점을 찾기 어려웠기 때문입니다.</p>
     </div>
     <div class="badge-row" style="margin-top:14px">
       <span class="badge">AWS Lambda</span><span class="badge">API Gateway</span><span class="badge">SQS</span>
@@ -423,11 +423,12 @@
   <div class="block">
     <p class="block-title">트러블슈팅</p>
     <div class="block-text">
-      <p style="margin-top:10px"><strong>1. 런타임 — 핸들러 모듈 로드 실패</strong><br>
-      배포 후 API가 500을 반환했고, CloudWatch 로그에서 <code>Runtime.ImportModuleError</code>를 확인했습니다. 배포 패키지를 열어보니 TypeScript 핸들러가 트랜스파일되지 않은 채 포함돼 있었습니다. <code>Code.fromAsset</code>이 디렉터리를 단순 압축만 한다는 점을 파악하고, esbuild로 빌드를 수행하는 <code>NodejsFunction</code>으로 전환해 빌드 단계를 IaC에 포함시켰습니다.</p>
-      <p style="margin-top:10px"><strong>2. 롤백 — Lambda VPC ENI 의존성으로 인한 정체</strong><br>
+      <p style="margin-top:10px"><strong>1. 롤백 : Lambda VPC ENI 의존성으로 인한 정체</strong><br>
       배포 실패 후 롤백 과정에서 Security Group 삭제가 <code>DELETE_FAILED</code> 상태로 약 30분간 멈췄습니다. Lambda를 VPC에 연결할 때 생성되는 ENI의 정리 지연이 원인이었고, CloudFormation이 ENI 해제 전에 SG 삭제를 시도하기 때문임을 확인했습니다. Lambda의 VPC 구성 변경은 배포뿐 아니라 롤백도 느리다는 점을 운영 전제로 정리했습니다.</p>
-      <p style="margin-top:10px"><strong>3. 성능 — 부하 테스트로 콜드스타트 문제 발견</strong><br>
+					<p style="margin-top:10px"><strong>1. 롤백 : Lambda VPC ENI 의존성으로 인한 정체</strong><br>
+      배포 실패 후 롤백 과정에서 Security Group 삭제가 <code>DELETE_FAILED</code> 상태로 약 30분간 멈췄습니다. CloudFormation 이벤트에서 삭제 실패 메시지를 확인하고 [EC2 콘솔 네트워크 인터페이스에서 해당 SG에 연결된 Lambda ENI가 남아 있는 것]을 확인했습니다. Lambda가 VPC에 연결될 때 만들어지는 ENI가 정리되기 전에 SG 삭제가 시도되어 의존성 오류가 난 것이 원인이었습니다. 이후 lambda의 VPC 설정을 바꾸는 배포는 롤백 지연 가능성을 전체로 [실제 대응]하도록 했습니다.</p>
+
+      <p style="margin-top:10px"><strong>2. 성능 : 부하 테스트로 콜드스타트 문제 발견</strong><br>
       <p>Artillery로 부하 테스트를 수행한 결과, median 응답은 50ms 수준으로 안정적이었지만 p99는 1,400ms까지 올랐습니다. Lambda의 cold start를 가장 큰 원인으로 가정하고 동일 시나리오(초당 10건, 100건)를 연속 3회 실행해 비교했습니다.</p>
 					<p>p99는 1,400ms → 297ms → 97ms로 낮아졌고 median은 거의 일정했습니다. CloudWatch Logs에서 Init Duration이 기록된 요청이 [1회차 --건 -> 3회차 --건]으로 줄어든 것을 확인해, 꼬리 지연의 주원인을 콜드스타트로 판단했습니다. Provisioned Concurrency를 적용하는 것을 개선 방향으로 정리했습니다.</p>
 					</p>
