@@ -242,8 +242,6 @@
   <div class="block">
     <p class="block-title">목표</p>
     <div class="block-text">
-      <p>시스템을 분산 인프라로 구축하고 관측 가능성 개념을 경험하는 것이 목표였습니다. </p>
-      <p>분산 환경에서 성능 병목을 지표로 찾는 것 (검증 가능한 목표로 쓰기) </p>
       <p>쿠폰 발급 요청이 몰려도 API 응답을 유지하고 브로커 1대가 죽어도 유실 없이 처리되는 구조를 구축하고 그 성능과 장애 내성을 수치로 검증하는 것이 목표였습니다.</p>
 					<p>Kafka 기반 비동기 처리 시스템을 멀티 노드로 구성해 확장성과 가용성을 확보하고 시각적으로 관측 가능한 모니터링 체계를 구축하며 브로커 장애 시 데이터 유실이 없는지 검증하는 것을 목표로 했습니다.</p>
 			</div>
@@ -259,12 +257,14 @@
       <p><strong>검증</strong></p> k6 스크립트를 작성해 부하 테스트를 하고 브로커 강제 종료 실험을 했습니다.</p>
       <p><strong>배포</strong></p> EKS(워커 노드 3대)를 구성하고 Strimzi Operator로 kafka 클러스터와 토픽을 GitHub Actions로 이미지 빌드부터 EKS 배포까지 자동화했습니다.</p>
       
-    </div>.
-  </div>
+    </div>
+
     <div class="badge-row" style="margin-top:14px">
       <span class="badge">Kafka</span><span class="badge">AWS EC2</span><span class="badge">Docker Compose</span>
       <span class="badge">k6</span><span class="badge">Prometheus</span><span class="badge">VictoriaMetrics</span>
       <span class="badge">Grafana</span><span class="badge">Django</span><span class="badge">MySQL</span>
+			</div>
+  </div>
     
  
 
