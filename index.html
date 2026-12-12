@@ -247,7 +247,7 @@
     <p class="block-title">아키텍처 및 구현</p>
     <div class="block-text">
       <p><strong>요청 흐름</strong> Django API → Kafka → Consumer → MySQL. 쿠폰 발급 요청 접수와 실제 발급 처리를 분리하고 토픽의 6개 파티션을 동일 컨슈머 그룹에서 병렬 처리하도록 구성했습니다..</p>
-      <p><strong>인프라</strong> 멀티 브로커 구성을 위해 서로 다른 리전의 AWS EC2(t3.medium) 3대를 선택했습니다. Docker Compose로 실행 환경을 구성하고 EC2 1대에서 브로커 3대를 운영하는 EC2 3대 환경으로 확장했습니다.</p>
+      <p><strong>인프라</strong> 멀티 브로커 구성을 위해 서로 다른 가용 영역의 AWS EC2(t3.medium) 3대를 선택했습니다. Docker Compose로 실행 환경을 구성하고 EC2 1대에서 브로커 3대를 운영하는 EC2 3대 환경으로 확장했습니다.</p>
       <p><strong>모니터링</strong> vmagent로 수집한 지표를 VictoriaMetrics에 저장하고 Grafana 대시보드에서 노드별 CPU 사용률과 컨테이너 지표를 비교했습니다. .Prometheus구성에서 VictoriaMetrics로 전환했습니다. Prometheus의 자체적인 자원 사용이 애플리케이션 성능 측정에 영향을 미쳐 결과를 왜곡해, 경량화된 VictoriaMetrics로 전환하여 테스트 환경의 정확도를 높였습니다. vmagent가 Prometheus 스크래핑 설정을 그대로 사용할 수 있어 기존 exporter 생태계를 그대로 유지하면서 모니터링 구조를 단순화할 수 있다는 점도 함께 고려했습니다.
     </div>.
   </div>
