@@ -206,7 +206,7 @@
     <a href="#project-02" class="proj-card">
       <div class="proj-card-top">
         <span class="proj-card-title">02. Serverless 비동기 파이프라인 구축과 운영<span class="proj-card-arrow"> →</span></span>
-        <span class="proj-card-period">2025.03</span>
+        <span class="proj-card-period">2025.03 구축 / 2025.09 재검토 및 개선/span>
       </div>
       <p class="proj-card-desc">
         서버리스 비동기 파이프라인을 설계하고 AWS CDK로 IaC 구현. 콘솔 설정의 코드 전환, 배포·롤백·성능 장애 추적, NAT Gateway와 VPC Endpoint 비용 비교.
@@ -408,6 +408,58 @@
     <p class="block-title">네트워크 비용 구조 분석 — NAT Gateway vs VPC Endpoint</p>
     <div class="block-text">
       <p>서버리스 구성으로 사용량 기반 과금을 목표로 했지만, Private Subnet의 Lambda가 SQS·SNS·DynamoDB에 접근하는 경로의 NAT Gateway 비용이 5일간 약 7.44달러로 집계됐습니다. NAT Gateway는 트래픽과 무관하게 시간당 고정 요금이 발생하는 구조여서 이 경로를 VPC Endpoint로 대체할 경우의 비용을 비교했습니다. DynamoDB는 Gateway Endpoint를 사용할 수 있어 추가 요금이 없고 SQS와 SNS는 Interface Endpoint라 엔드포인트당 시간 요금과 처리 데이터 요금이 발생합니다.</p>
+
+
+<style>
+  .cost-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+  .cost-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.95rem; line-height: 1.5; }
+  .cost-table caption { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
+  .cost-table th, .cost-table td { padding: 0.65rem 0.8rem; text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+  .cost-table thead th { border-bottom: 2px solid currentColor; font-weight: 600; }
+  .cost-table tbody th { font-weight: 500; white-space: nowrap; }
+  .cost-table tfoot th, .cost-table tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid currentColor; }
+  .cost-note { font-size: 0.85rem; opacity: 0.75; margin-top: 0.5rem; line-height: 1.5; }
+</style>
+
+<div class="cost-wrap">
+  <table class="cost-table">
+    <caption>월간 네트워크 비용 비교 (Pricing Calculator 추정)</caption>
+    <thead>
+      <tr>
+        <th scope="col">항목</th>
+        <th scope="col">NAT Gateway 구성</th>
+        <th scope="col">VPC Endpoint 구성</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">고정비<br>(시간당 요금)</th>
+        <td>NAT Gateway × [개수]<br>$[ ]</td>
+        <td>Interface Endpoint (SQS, SNS) × 2AZ<br>$[ ]</td>
+      </tr>
+      <tr>
+        <th scope="row">데이터 처리비</th>
+        <td>$[ ]</td>
+        <td>$[ ]</td>
+      </tr>
+      <tr>
+        <th scope="row">DynamoDB</th>
+        <td>NAT 경유 (처리비에 포함)</td>
+        <td>Gateway Endpoint: $0</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row">월 합계</th>
+        <td>$[ ]</td>
+        <td>$[ ] (약 36% 낮음)</td>
+      </tr>
+    </tfoot>
+  </table>
+  <p class="cost-note">산정 조건: AWS Pricing Calculator, [리전], 2개 가용 영역, 월 31만 건 요청, 요청당 데이터량 [ ], 네트워크 외 구성은 동일하게 고정. 실제 적용 후 측정이 아닌 추정값입니다.</p>
+</div>
+
+
 
 					<p>산정 조건: AWS Pricing Calculator, 2개 가용 영역, 월 31만 건 요청, 네트워크 외 구성은 동일하게 고정</p>
     </div>
