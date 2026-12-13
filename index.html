@@ -409,7 +409,7 @@
     <div class="block-text">
       <p>서버리스 구성으로 사용량 기반 과금을 목표로 했지만, Private Subnet의 Lambda가 SQS·SNS·DynamoDB에 접근하는 경로의 NAT Gateway 비용이 5일간 약 7.44달러로 집계됐습니다. NAT Gateway는 트래픽과 무관하게 시간당 고정 요금이 발생하는 구조여서 이 경로를 VPC Endpoint로 대체할 경우의 비용을 비교했습니다. DynamoDB는 Gateway Endpoint를 사용할 수 있어 추가 요금이 없고 SQS와 SNS는 Interface Endpoint라 엔드포인트당 시간 요금과 처리 데이터 요금이 발생합니다.</p>
 
-					<p>산정 조건: AWS Pricing Calculator, 2개 가용 영역, 월 31만 건 요청, 요청당 데이터량 [], 네트워크 외 구성은 동일하게 고정</p>
+					<p>산정 조건: AWS Pricing Calculator, 2개 가용 영역, 월 31만 건 요청, 네트워크 외 구성은 동일하게 고정</p>
     </div>
     <div style="margin-top:16px;">
       <img src="images/VPCE.png" style="width:100%; border-radius:8px; border:1px solid #e8e8e8;" alt="VPC Endpoint 기반 아키텍처">
@@ -430,7 +430,7 @@
 
       <p style="margin-top:10px"><strong>2. 성능 : 부하 테스트로 콜드스타트 문제 발견</strong><br>
       <p>Artillery로 부하 테스트를 수행한 결과, median 응답은 50ms 수준으로 안정적이었지만 p99는 1,400ms까지 올랐습니다. Lambda의 cold start를 가장 큰 원인으로 가정하고 동일 시나리오(초당 10건, 100건)를 연속 3회 실행해 비교했습니다.</p>
-					<p>p99는 1,400ms → 297ms → 97ms로 낮아졌고 median은 거의 일정했습니다. CloudWatch Logs에서 Init Duration이 기록된 요청이 [1회차 --건 -> 3회차 --건]으로 줄어든 것을 확인해, 꼬리 지연의 주원인을 콜드스타트로 판단했습니다. Provisioned Concurrency를 적용하는 것을 개선 방향으로 정리했습니다.</p>
+					<p>p99는 1,356ms → 293ms → 72ms로 낮아졌고 median은 50ms → 48ms → 45ms로 거의 일정했습니다. CloudWatch Logs에서 Init Duration이 기록된 요청이 [1회차 --건 -> 3회차 --건]으로 줄어든 것을 확인해, 꼬리 지연의 주원인을 콜드스타트로 판단했습니다. Provisioned Concurrency를 적용하는 것을 개선 방향으로 정리했습니다.</p>
 					</p>
       <div style="margin-top:16px;">
         <img src="images/loadtest_coldstart.png" style="width:100%; border-radius:8px; border:1px solid #e8e8e8;" alt="load test 결과">
