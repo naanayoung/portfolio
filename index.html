@@ -250,7 +250,7 @@
     <div class="block-text">
       <p><strong>요청 흐름</strong>  Django API → Kafka → Consumer → MySQL. 요청 접수와 발급 처리를 분리하고 6개 파티션을 같은 컨슈머 그룹의 컨슈머 6가 하나씩 맡아 병렬 처리하도록 구성했습니다. </p>
       <p><strong>인프라</strong>  서로 다른 가용 영역의 EC2(t3.medium) 3대에 Docker Compose로 Kafka 브로커 3대와 컨슈머 6개를 분산 배치했습니다. </p>
-      <p><strong>모니터링</strong>  vmagent → VictoriaMetrics → Grafana로 노드별 CPU와 컨테이너 지표를 비교했습니다. Prometheus는 자체적인 자원 사용이 측정 결과를 왜곡해 경량 수집인 VictoriaMetrics로 전환했습니다. 이 과정에서 vmagent가 기존 스크래핑 설정을 사용할 수 있어 exporter도 그대로 사용했습니다.</p>
+      <p><strong>모니터링</strong>  vmagent → VictoriaMetrics → Grafana로 노드별 CPU와 컨테이너 지표를 비교했습니다. 처음에는 Prometheus를 사용했지만 remote write를 활성화했을 때 컨슈머에서 실행되기 전에 timeout되는 요청이 생기고 처리량이 떨어지며 응답 시간이 크게 늘었습니다. 관측 도구가 측정 대상의 성능을 왜곡한다고 판단해 경량 수집 구조로 전환했습니다. vmagent가 기존 스크래핑 설정을 그대로 사용할 수 있어 exporter도 바꾸지 않았습니다.</p>
       <p><strong>검증</strong></p>  k6 스크립트를 작성해 부하 테스트를 하고 브로커 강제 종료 실험을 했습니다.</p>
       <p><strong>배포</strong></p>  EKS(워커 노드 3대)에 Strimzi Operator로 kafka 클러스터와 토픽을 구성하고, GitHub Actions로 이미지 빌드부터 EKS 배포까지 자동화했습니다.</p>
       
@@ -475,14 +475,12 @@
   <div class="block">
     <p class="block-title">트러블슈팅</p>
     <div class="block-text">
-      <p style="margin-top:10px"><strong>1. 롤백 : Lambda VPC ENI 의존성으로 인한 정체</strong><br>
-      배포 실패 후 롤백 과정에서 Security Group 삭제가 <code>DELETE_FAILED</code> 상태로 약 30분간 멈췄습니다. Lambda를 VPC에 연결할 때 생성되는 ENI의 정리 지연이 원인이었고, CloudFormation이 ENI 해제 전에 SG 삭제를 시도하기 때문임을 확인했습니다. Lambda의 VPC 구성 변경은 배포뿐 아니라 롤백도 느리다는 점을 운영 전제로 정리했습니다.</p>
 					<p style="margin-top:10px"><strong>1. 롤백 : Lambda VPC ENI 의존성으로 인한 정체</strong><br>
-      배포 실패 후 롤백 과정에서 Security Group 삭제가 <code>DELETE_FAILED</code> 상태로 약 30분간 멈췄습니다. CloudFormation 이벤트에서 삭제 실패 메시지를 확인하고 [EC2 콘솔 네트워크 인터페이스에서 해당 SG에 연결된 Lambda ENI가 남아 있는 것]을 확인했습니다. Lambda가 VPC에 연결될 때 만들어지는 ENI가 정리되기 전에 SG 삭제가 시도되어 의존성 오류가 난 것이 원인이었습니다. 이후 lambda의 VPC 설정을 바꾸는 배포는 롤백 지연 가능성을 전체로 [실제 대응]하도록 했습니다.</p>
+      배포 실패 후 롤백 과정에서 Security Group 삭제가 <code>DELETE_FAILED</code> 상태로 약 30분간 멈췄습니다. CloudFormation 이벤트에서 삭제 실패 메시지를 확인하고 EC2 콘솔 네트워크 인터페이스에서 해당 SG에 연결된 Lambda ENI가 남아 있는 것을 확인했습니다. Lambda가 VPC에 연결될 때 만들어지는 ENI가 정리되기 전에 SG 삭제가 시도되어 의존성 오류가 난 것이 원인이었습니다. 이후 SG를 수동으로 삭제한 뒤 <code>delete-stack</code>을 직접 실행해 스택을 정리했습니다. lambda의 VPC 설정을 바꾸는 배포는 롤백이 길어질 수 있는 점을 전체로 실행할 것을 정리했습니다.</p>
 
       <p style="margin-top:10px"><strong>2. 성능 : 부하 테스트로 콜드스타트 문제 발견</strong><br>
       <p>Artillery로 부하 테스트를 수행한 결과, median 응답은 50ms 수준으로 안정적이었지만 p99는 1,400ms까지 올랐습니다. Lambda의 cold start를 가장 큰 원인으로 가정하고 동일 시나리오(초당 10건, 100건)를 연속 3회 실행해 비교했습니다.</p>
-					<p>p99는 1,356ms → 293ms → 72ms로 낮아졌고 median은 50ms → 48ms → 45ms로 거의 일정했습니다. CloudWatch Logs에서 Init Duration이 기록된 요청이 [1회차 --건 -> 3회차 --건]으로 줄어든 것을 확인해, 꼬리 지연의 주원인을 콜드스타트로 판단했습니다. Provisioned Concurrency를 적용하는 것을 개선 방향으로 정리했습니다.</p>
+					<p>p99는 1,356ms → 293ms → 72ms로 낮아졌고 median은 50ms → 48ms → 45ms로 거의 일정했습니다. CloudWatch Logs에서 1회차의 지연 요청에서 Init Duration이 기록되어 있었고 2,3회차에서는 기존 실행 환경이 재사용되고 있었습니다. 요청 접수 이후의 비동기 처리 구간은 측정 범위 밖이라 후보에서 제외했습니다. p99가 회차마다 함께 낮아진 점을 근거로 꼬리 지연의 주원인을 콜드스타트로 판단했습니다. Provisioned Concurrency를 적용하는 것을 개선 방향으로 정리했습니다.</p>
 					</p>
       <div style="margin-top:16px;">
         <img src="images/loadtest_coldstart.png" style="width:100%; border-radius:8px; border:1px solid #e8e8e8;" alt="load test 결과">
